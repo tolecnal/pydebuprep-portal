@@ -2,7 +2,7 @@
 #   docker compose up -d
 services:
   db:
-    image: postgres:18
+    image: postgres:19
     environment:
       POSTGRES_DB: portal
       POSTGRES_USER: portal
