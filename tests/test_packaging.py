@@ -86,7 +86,7 @@ def test_readme_covers_setup() -> None:
     text = (ROOT / "README.md").read_text()
     for topic in ("docker compose", "Keycloak", "pydebuprep-admins", "pydebuprep-auditors",
                   "manage create-token", "/etc/pydebuprep/token", "upload:", "ID token",
-                  "/docs", "PORTAL_BASE_URL"):  # fmt: skip
+                  "/docs", "PORTAL_BASE_URL", "**Full group path** on"):  # fmt: skip
         assert topic in text, topic
 
 
@@ -166,6 +166,9 @@ def test_preview_compose_and_realm() -> None:
     (client,) = [c for c in realm["clients"] if c["clientId"] == "pydebuprep-portal"]
     mappers = {m["protocolMapper"] for m in client["protocolMappers"]}
     assert {"oidc-group-membership-mapper", "oidc-audience-mapper"} <= mappers
+    # Without paths, a subgroup anywhere named pydebuprep-admins looks like the real one.
+    (groups_mapper,) = [m for m in client["protocolMappers"] if m["name"] == "groups"]
+    assert groups_mapper["config"]["full.path"] == "true"
     assert "preview:" in (ROOT / "Makefile").read_text()
 
 
