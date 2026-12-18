@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.13.2 (2026-12-18)
+
+- **PostgreSQL 19** (was 18), in a new volume `postgres19`. Before starting this
+  release's `compose.yaml`, move the database over with `scripts/upgrade-postgres.sh` (see
+  "Upgrading" in the README); the old volume is kept. Started without it, the portal
+  comes up with an empty database, and the script says how to recover. It moves
+  databases from PostgreSQL 17 too, and replaces `scripts/upgrade-postgres-18.sh`.
+  With a PostgreSQL of your own, or an older `compose.yaml`, there is nothing to move.
+- The script now compares the rows of every table, not only the reports, and calls a
+  database moved only if it finished moving it. The old one could take a new database
+  with a few reports for the moved one, and suggest removing the old volume.
+- Still on pydebuprep 0.17.0: 0.17.1 changes nothing in the program or its reports.
+- Dependencies: authlib 1.9.11, FastAPI 0.165.2, httpx 0.29.0, python-multipart 0.0.34,
+  SQLAlchemy 2.1.10, uvicorn 0.55.0.
+
 ## 0.13.1 (2026-11-21)
 
 - Still on pydebuprep 0.17.0; no change to features or to the report format.
