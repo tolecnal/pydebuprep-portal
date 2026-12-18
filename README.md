@@ -72,8 +72,8 @@ The portal has no accounts of its own: an OpenID Connect provider is required. W
 1. Create a client `pydebuprep-portal` (OpenID Connect, client authentication on,
    standard flow). Valid redirect URI: `https://portal.example.com/auth/callback`;
    valid post-logout redirect URI: `https://portal.example.com/`.
-2. Add a **Group Membership** mapper to the client (token claim name `groups`; full
-   group path on or off, both work, see below) with **Add to ID token** on. The portal reads the
+2. Add a **Group Membership** mapper to the client (token claim name `groups`)
+   with **Full group path** on (see below) and **Add to ID token** on. The portal reads the
    groups from the ID token at every sign-in; without the mapper nobody gets a role.
 3. Create the groups and add people:
    - `pydebuprep-admins` — admins: everything;
@@ -83,9 +83,14 @@ The portal has no accounts of its own: an OpenID Connect provider is required. W
 4. Put the issuer (`https://KEYCLOAK/realms/REALM`), the client id and its secret in
    `.env`.
 
-A group counts only at the top level (`pydebuprep-admins` or `/pydebuprep-admins`): anyone
-who may create subgroups elsewhere could otherwise give themselves a role. If your groups
-live under one group, set `PORTAL_GROUP_PARENT=/org`.
+A group counts only at the top level (`/pydebuprep-admins`): anyone who may create
+subgroups elsewhere could otherwise give themselves a role. If your groups live under one
+group, set `PORTAL_GROUP_PARENT=/org`.
+
+> **Keep Full group path on.** With it off, Keycloak sends only a group's name, so the
+> portal can't tell `/other/pydebuprep-admins` from `/pydebuprep-admins`, and a member of
+> either is an admin. A bare `pydebuprep-admins` is accepted for providers whose groups have
+> no paths; there, make sure that only people you trust can create groups.
 
 A session lasts an hour, and signing out ends it on the server. Losing a group in the
 provider removes the role at the next sign-in, so within the hour. Another provider
