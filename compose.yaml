@@ -8,7 +8,7 @@ services:
       POSTGRES_USER: portal
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
     volumes:
-      - postgres18:/var/lib/postgresql
+      - postgres19:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U portal -d portal"]
       interval: 2s
@@ -18,7 +18,7 @@ services:
 
   portal:
     # The released image; `docker compose build` (or `up --build`) builds it from source.
-    image: ghcr.io/tolecnal/pydebuprep-portal:${PORTAL_VERSION:-0.13.1}
+    image: ghcr.io/tolecnal/pydebuprep-portal:${PORTAL_VERSION:-0.13.2}
     build: .
     depends_on:
       db:
@@ -41,7 +41,7 @@ services:
     restart: unless-stopped
 
 volumes:
-  # PostgreSQL 18 keeps its data under /var/lib/postgresql/18/. Portals from before 0.4.0
-  # ran PostgreSQL 17 in the volume "db": scripts/upgrade-postgres-18.sh moves the
-  # database over and leaves that volume as it was.
-  postgres18: {}
+  # A new volume for each major version of PostgreSQL, which can't open another's files.
+  # Portals before 0.13.2 ran PostgreSQL 18 in "postgres18", and before 0.4.0 PostgreSQL 17
+  # in "db": scripts/upgrade-postgres.sh moves the database over and keeps the old volume.
+  postgres19: {}

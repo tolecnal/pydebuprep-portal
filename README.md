@@ -34,7 +34,7 @@ for trying the portal out, never for real reports.
 
 ## Running it
 
-The portal runs as a Docker image (Debian 13, `debian:trixie-slim`) next to PostgreSQL 18,
+The portal runs as a Docker image (Debian 13, `debian:trixie-slim`) next to PostgreSQL 19,
 behind your own reverse proxy, which terminates TLS:
 
 ```sh
@@ -49,7 +49,7 @@ builds the image from this checkout instead. Every released image carries a sign
 build-provenance attestation:
 
 ```sh
-gh attestation verify oci://ghcr.io/tolecnal/pydebuprep-portal:0.13.1 -R tolecnal/pydebuprep-portal
+gh attestation verify oci://ghcr.io/tolecnal/pydebuprep-portal:0.13.2 -R tolecnal/pydebuprep-portal
 ```
 
 Point the reverse proxy at it, and set
@@ -265,22 +265,26 @@ built on, and refuses fields a newer pydebuprep adds (portal 0.2.0 and older ref
 machine ID of pydebuprep 0.8.0). A newer portal takes reports from older pydebuprep.
 The portal migrates its database when it starts.
 
-### From PostgreSQL 17 (portals before 0.4.0)
+### To PostgreSQL 19 (portals before 0.13.2)
 
-`compose.yaml` runs PostgreSQL 18, with its data in a new volume (`postgres18`);
-portals from before 0.4.0 ran PostgreSQL 17 in the volume `db`. A major version can't
-open the other's files, so move the database over once, where you run
-`docker compose`, after putting the new `compose.yaml` in place:
+`compose.yaml` runs PostgreSQL 19, with its data in a new volume (`postgres19`). Portals
+before 0.13.2 ran PostgreSQL 18 in the volume `postgres18`, and those before 0.4.0
+PostgreSQL 17 in the volume `db`. A major version can't open another's files, so move the
+database over once, where you run `docker compose`, after putting the new `compose.yaml`
+in place and **before starting it**; started first, the portal comes up with an empty
+database:
 
 ```sh
-scripts/upgrade-postgres-18.sh     # PROJECT=<name> if you use docker compose -p
+scripts/upgrade-postgres.sh     # PROJECT=<name> if you use docker compose -p
 ```
 
-It stops the portal, dumps the database with a temporary PostgreSQL 17, restores it into
-PostgreSQL 18, compares the number of reports and the schema revision, and starts the
-portal again. It never touches the old volume: once the portal works, remove it with
-`docker volume rm <project>_db`. Run again, it says there is nothing to do; if the new
-release was started first (an empty PostgreSQL 18 database), it says how to start over.
+It stops the portal, dumps the database with a temporary PostgreSQL of the old version,
+restores it into PostgreSQL 19, compares the number of rows in every table and the schema
+revision, and starts the portal again. The old volume is kept, so there must be room for
+both: once the portal works, remove it with `docker volume rm <project>_postgres18` (or
+`<project>_db`). Run again, it says there is nothing to do; if the new release was started
+first, it says how to start over. To go back before removing the old volume, put the old
+`compose.yaml` back: it still has the database as it was when you upgraded.
 
 ## The API
 
@@ -301,7 +305,7 @@ secret may be read from a file instead: `PORTAL_SESSION_SECRET_FILE` and so on.
 
 ```sh
 make venv        # .venv with the locked dependencies
-make db-up       # PostgreSQL 18 in Docker on 127.0.0.1:55432
+make db-up       # PostgreSQL 19 in Docker on 127.0.0.1:55432
 make lint test   # ruff, mypy, bandit; pytest with 100 % coverage
 make lock        # after changing requirements*.in
 PYTHON=.venv/bin/python PYDEBUPREP=.venv/bin/pydebuprep scripts/smoke.sh
